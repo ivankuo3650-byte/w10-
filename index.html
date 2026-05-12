@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aevor | Human Insight. Amplified by AI.</title>
+    <style>
+        :root {
+            --bg: oklch(14% 0.01 260);
+            --surface: oklch(18% 0.02 260);
+            --fg: oklch(98% 0.005 260);
+            --muted: oklch(55% 0.015 260);
+            --border: oklch(25% 0.03 260);
+            --accent: oklch(70% 0.18 200);
+            --accent-2: oklch(60% 0.22 280);
+            --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+            --font-serif: "Georgia", serif;
+            --container-max: 1200px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Animations --- */
+        @keyframes spectrum-flow {
+            0% { transform: translate(-20%, -20%) rotate(0deg) scale(1); opacity: 0.1; }
+            50% { transform: translate(20%, 20%) rotate(180deg) scale(1.3); opacity: 0.3; }
+            100% { transform: translate(-20%, -20%) rotate(360deg) scale(1); opacity: 0.1; }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- Layout --- */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            border-right: 1px solid var(--border);
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4rem;
+            background: rgba(10, 10, 12, 0.95);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.06em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--fg);
+            text-decoration: none;
+        }
+
+        .logo-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .nav-item {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item::before {
+            content: "";
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.4s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--fg);
+        }
+
+        .nav-item.active::before {
+            width: 20px;
+        }
+
+        .status-panel {
+            margin-top: auto;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            letter-spacing: 0.05em;
+        }
+
+        .status-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .status-value {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            padding: 0;
+            position: relative;
+        }
+
+        /* --- Hero --- */
+        .hero {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 80% 20%, oklch(25% 0.08 280) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, oklch(20% 0.06 200) 0%, transparent 50%);
+        }
+
+        .spectrum-element {
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            filter: blur(120px);
+            opacity: 0.15;
+            mix-blend-mode: screen;
+            animation: spectrum-flow 25s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .spectrum-element:nth-child(2) {
+            background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);
+            animation-delay: -8s;
+            right: -20%;
+            top: -20%;
+            width: 1000px;
+            height: 1000px;
+        }
+
+        .spectrum-element:nth-child(3) {
+            background: radial-gradient(circle, oklch(65% 0.15 150) 0%, transparent 70%);
+            animation-delay: -15s;
+            left: 30%;
+            bottom: -30%;
+            width: 700px;
+            height: 700px;
+        }
+
+        .hero-tagline {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-size: 0.85rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        .hero-title {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.05em;
+            max-width: 900px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-description {
+            font-size: 1.4rem;
+            color: var(--muted);
+            max-width: 700px;
+            margin-bottom: 4rem;
+            font-weight: 300;
+            line-height: 1.5;
+        }
+
+        /* --- Sections --- */
+        .section {
+            padding: 10rem 6rem;
+            max-width: var(--container-max);
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: 6rem;
+        }
+
+        .section-number {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-size: 0.75rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            letter-spacing: 0.2em;
+        }
+
+        .section-title {
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        /* --- Story Section --- */
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 6rem;
+            align-items: center;
+        }
+
+        .story-text {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: var(--fg);
+            opacity: 0.9;
+        }
+
+        .story-highlight {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .story-visual {
+            height: 500px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.01);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .brain-core {
+            width: 100px;
+            height: 100px;
+            background: var(--accent);
+            border-radius: 50%;
+            filter: blur(20px);
+            animation: pulse-dot 4s infinite ease-in-out;
+        }
+
+        /* --- Grid Modules --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 3rem;
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .card-icon {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .card-content {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        /* --- Form --- */
+        .form-section {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 8rem 4rem;
+        }
+
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            color: var(--fg);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        option {
+            background: var(--surface);
+            color: var(--fg);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 1.25rem 2.5rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.2s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* --- Success Modal --- */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .terminal {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            max-width: 800px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .terminal-line {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .hero-title {
+                font-size: 3.5rem;
+            }
+            .story-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="#hero" class="logo">
+                <div class="logo-dot"></div>
+                Aevor
+            </a>
+            
+            <nav>
+                <ul class="nav-list">
+                    <li><a href="#hero" class="nav-item active">01 Root</a></li>
+                    <li><a href="#story" class="nav-item">02 Origin</a></li>
+                    <li><a href="#audience" class="nav-item">03 Synthesis</a></li>
+                    <li><a href="#services" class="nav-item">04 Modules</a></li>
+                    <li><a href="#apply" class="nav-item">05 Interface</a></li>
+                </ul>
+            </nav>
+
+            <div class="status-panel">
+                <div class="status-line">
+                    <span>System Status</span>
+                    <span class="status-value">Active</span>
+                </div>
+                <div class="status-line">
+                    <span>Active Agents</span>
+                    <span class="status-value">12</span>
+                </div>
+                <div class="status-line">
+                    <span>Sync Rate</span>
+                    <span class="status-value">99.9%</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero -->
+            <section id="hero" class="hero">
+                <div class="hero-background"></div>
+                <div class="spectrum-element"></div>
+                <div class="spectrum-element"></div>
+                <div class="spectrum-element"></div>
+                
+                <div class="hero-tagline">Human Insight. Amplified by AI.</div>
+                <h1 class="hero-title">Aevor: Multi-Agent Synthesis</h1>
+                <p class="hero-description">
+                    Beyond simple automation. We orchestrate a debate of multiple specialized agents, refined by human intuition, to deliver rapid prototypes that actually work for humans.
+                </p>
+            </section>
+
+            <!-- Origin / Story -->
+            <section id="story" class="section">
+                <div class="section-header">
+                    <span class="section-number">02 // Origin</span>
+                    <h2 class="section-title">The Founder's Pivot</h2>
+                </div>
+                
+                <div class="story-grid">
+                    <div class="story-text">
+                        <p style="margin-bottom: 2rem;">
+                            身為資工背景的創辦人，我深刻體會到 AI 浪潮下 <span class="story-highlight">「執行力廉價化」與「判斷力稀缺化」</span> 的斷層。當大眾還在盲目追求單一 AI 的自動化產出時，我已經發展出了一套「多代理程式統合（Multi-Agent Synthesis）」技術。
+                        </p>
+                        <p>
+                            我扮演那個「超強大腦」，負責在不同 Agent 產生衝突時進行決策，並結合真人實測的直覺洞察，確保產品不只是「被做出來」，而是「為人而生」。
+                        </p>
+                    </div>
+                    <div class="story-visual">
+                        <div class="brain-core"></div>
+                        <div style="position: absolute; border: 1px dashed var(--border); width: 80%; height: 80%; border-radius: 50%;"></div>
+                        <div style="position: absolute; color: var(--accent); font-family: var(--font-mono); font-size: 0.7rem; top: 15%; left: 55%;">AGENT_ALPHA: CONFLICT</div>
+                        <div style="position: absolute; color: var(--accent-2); font-family: var(--font-mono); font-size: 0.7rem; bottom: 15%; right: 25%;">AGENT_BETA: DEBATE</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Audience -->
+            <section id="audience" class="section">
+                <div class="section-header">
+                    <span class="section-number">03 // Audience</span>
+                    <h2 class="section-title">Who We Serve</h2>
+                </div>
+                
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-icon">01.</div>
+                        <h3 class="card-title">社交型忙人</h3>
+                        <p class="card-content">
+                            時間成本極高，需要直接且高品質的最終成果，而非過程。您只需要想法，我們交付現實。
+                        </p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">02.</div>
+                        <h3 class="card-title">AI 初階探索者</h3>
+                        <p class="card-content">
+                            懂得 AI 的潛力但不知如何發揮多 Agent 互補效應的企業家。我們為您建立完整的 AI 決策鏈。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services -->
+            <section id="services" class="section">
+                <div class="section-header">
+                    <span class="section-number">04 // Modules</span>
+                    <h2 class="section-title">Specific Capabilities</h2>
+                </div>
+                
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-icon">[快速原型]</div>
+                        <h3 class="card-title">Rapid Prototyping</h3>
+                        <p class="card-content">
+                            從想法到實體，極速交付。將您的商業邏輯快速轉化為可運作的 App/Web 模型。
+                        </p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">[大腦決策]</div>
+                        <h3 class="card-title">Agent Synthesis</h3>
+                        <p class="card-content">
+                            多 Agent 統合，過濾雜訊。透過 Aevor 獨家的多 Agent 辯論與衝突處理機制，產出最優策略。
+                        </p>
+                    </div>
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-icon">[真人修正]</div>
+                        <h3 class="card-title">Human-in-the-Loop Validation</h3>
+                        <p class="card-content">
+                            拒絕機器垃圾，擁抱人性。所有原型交付前，皆經過 5-10 人的真實使用者測試與創辦人親自修正。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form -->
+            <section id="apply" class="form-section">
+                <div class="form-container">
+                    <div class="section-header" style="text-align: center;">
+                        <span class="section-number">05 // Interface</span>
+                        <h2 class="section-title">Join the Sequence</h2>
+                        <p style="color: var(--muted); margin-top: 1rem;">Describe your HCI pain points or development needs.</p>
+                    </div>
+
+                    <form id="aevor-form">
+                        <div class="form-group">
+                            <label>HCI Pain Points / Needs</label>
+                            <textarea name="hci_needs" rows="4" placeholder="Describe what you want to build or solve..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Project Type</label>
+                            <select name="project_type" required>
+                                <option value="">Select a category...</option>
+                                <option value="mobile">Mobile Application</option>
+                                <option value="web">Web Platform</option>
+                                <option value="ai">AI System Integration</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn">Initiate Processing</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-overlay" class="overlay">
+        <div class="terminal" style="border: 1px solid var(--accent); padding: 2rem; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);">
+            <div id="terminal-content"></div>
+            <div id="terminal-progress" style="height: 2px; background: var(--accent); width: 0%; margin-top: 1.5rem; transition: width 4s linear;"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('aevor-form');
+        const overlay = document.getElementById('success-overlay');
+        const terminal = document.getElementById('terminal-content');
+        const progress = document.getElementById('terminal-progress');
+
+        const successLines = [
+            "> [SYSTEM] INITIATING NEURAL HANDSHAKE...",
+            "> [AGENTS] LOADING MULTI-AGENT DEBATE MODULES...",
+            "> [CONFLICT] RESOLVING AGENT_ALPHA vs AGENT_BETA...",
+            "> [SYNTHESIS] INGESTING USER CONTEXT: SUCCESS",
+            "> [HUMAN] QUEUING FOR FOUNDER REVIEW...",
+            "> [Aevor] 您的需求已進入 Aevor 超強大腦處理序列。",
+            "> [FINAL] 請靜候回音。SEQUENCE COMPLETE."
+        ];
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const data = {
+                hci_needs: formData.get('hci_needs'),
+                project_type: formData.get('project_type')
+            };
+
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                });
+
+                if (response.ok) {
+                    overlay.style.display = 'flex';
+                    setTimeout(() => progress.style.width = '100%', 100);
+                    
+                    successLines.forEach((line, index) => {
+                        setTimeout(() => {
+                            const div = document.createElement('div');
+                            div.className = 'terminal-line';
+                            div.style.fontFamily = 'var(--font-mono)';
+                            div.style.color = 'var(--accent)';
+                            div.style.marginBottom = '0.5rem';
+                            div.style.opacity = '1';
+                            div.style.borderRight = '2px solid var(--accent)';
+                            div.style.width = 'fit-content';
+                            div.style.whiteSpace = 'nowrap';
+                            div.style.overflow = 'hidden';
+                            div.style.animation = 'typewriter 0.8s steps(40) forwards';
+                            div.textContent = line;
+                            terminal.appendChild(div);
+                        }, index * 800);
+                    });
+                } else {
+                    alert('Submission failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please check your connection.');
+            }
+        });
+
+        // Add typewriter animation to CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes typewriter {
+                from { width: 0; }
+                to { width: 100%; border-right-color: transparent; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Smooth scroll for nav items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = item.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Update active nav on scroll
+        window.addEventListener('scroll', () => {
+            let current = "";
+            const sections = document.querySelectorAll('section');
+            const scrollPos = window.pageYOffset || document.documentElement.scrollTop;
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollPos >= sectionTop - 300) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${current}`) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

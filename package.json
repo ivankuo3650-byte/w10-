@@ -1,0 +1,19 @@
+{
+  "name": "ec6951b1-efe5-45b9-88cf-33c908eee821",
+  "version": "1.0.0",
+  "description": "Aevor is a high-tech landing page and dashboard for a \"Multi-Agent Synthesis\" service. The frontend is built with a refined, luxury-minimalist aesthetic using pure HTML/CSS and some interactive JS.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "Aevor | Multi-Agent Synthesis Dashboard",
+  "entry": "aevor-launch-dashboard-2.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-05-12T10:30:17.681Z",
+  "updatedAt": "2026-05-12T10:30:17.724Z",
+  "sourceSkillId": "blog-post",
+  "designSystemId": "claude",
+  "metadata": {
+    "identifier": "aevor-launch-dashboard",
+    "artifactType": "text/html",
+    "inferred": false
+  }
+}
