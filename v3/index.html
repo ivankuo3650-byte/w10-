@@ -787,7 +787,7 @@
             const data = {
                 visitor_info: {
                     name: answers.name || "訪客",
-                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    timestamp: new Date().toISOString()
                 },
                 raw_answers: answers,
                 final_spec: markdown,
@@ -799,19 +799,16 @@
             };
 
             try {
-                const db = firebase.firestore();
-                await db.collection('submissions').add(data);
-                console.log("Success: Written to Firestore");
-            } catch (e) { 
-                console.error("Firestore Error:", e);
-                // Fallback to local server during transition
-                try {
-                    await fetch('/api/submit', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(data)
-                    });
-                } catch (err) { console.error("Local Submit failed", err); }
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) throw new Error('Network response was not ok');
+                console.log("Success: Written to local server");
+            } catch (err) { 
+                console.error("Local Submit failed", err); 
             }
         }
 
@@ -837,10 +834,5 @@
 
         init();
     </script>
-    
-    <!-- Firebase SDK (Compat Version) -->
-    <script src="/__/firebase/11.0.1/firebase-app-compat.js"></script>
-    <script src="/__/firebase/11.0.1/firebase-firestore-compat.js"></script>
-    <script src="/__/firebase/init.js"></script>
 </body>
 </html>

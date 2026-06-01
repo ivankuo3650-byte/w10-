@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>Aevor Battle</title>
+    <style>
+        body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #000; }
+        #game-scene { width: 800px; height: 600px; background: url('/handoff/main-scene.png') no-repeat center center / cover; position: relative; }
+        #player { position: absolute; bottom: 50px; left: 50px; width: 150px; }
+        #monster { position: absolute; bottom: 50px; right: 50px; width: 150px; }
+        .health-bar { position: absolute; top: -20px; width: 100%; height: 10px; background: red; }
+        .fill { height: 100%; background: green; width: 100%; }
+        #log { position: absolute; top: 10px; left: 10px; color: white; background: rgba(0,0,0,0.5); padding: 10px; width: 200px; height: 100px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div id="game-scene">
+        <div id="player"><div class="health-bar"><div id="p-fill" class="fill"></div></div><img src="/handoff/player.png" style="width:100%"></div>
+        <div id="monster"><div class="health-bar"><div id="m-fill" class="fill"></div></div><img src="/handoff/monster.png" style="width:100%"></div>
+        <div id="log"></div>
+    </div>
+    <script type="module">
+        import BossFight from '/public/games/boss-fight.js';
+        const game = new BossFight('Interaction Demon', 100, 100);
+        const pFill = document.getElementById('p-fill');
+        const mFill = document.getElementById('m-fill');
+        const logEl = document.getElementById('log');
+
+        game.onLog = (msg) => { logEl.innerHTML += `<div>${msg}</div>`; };
+        game.onUpdate = (data) => {
+            pFill.style.width = data.playerHealth + '%';
+            mFill.style.width = data.bossHealth + '%';
+        };
+        game.startBossCounterAttack();
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') game.attack();
+        });
+        document.getElementById('game-scene').addEventListener('click', () => game.attack());
+    </script>
+</body>
+</html>

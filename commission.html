@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aevor | Commission Request</title>
+    <style>
+        :root {
+            --sky-blue: #87CEEB;
+            --bg: oklch(14% 0.01 260);
+            --surface: oklch(18% 0.02 260);
+            --fg: oklch(98% 0.005 260);
+            --border: oklch(25% 0.03 260);
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 4rem;
+        }
+        .form-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--surface);
+            padding: 3rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        h1 { color: var(--sky-blue); margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; color: var(--sky-blue); font-size: 0.8rem; text-transform: uppercase; }
+        input, textarea {
+            width: 100%;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            color: var(--fg);
+            border-radius: 4px;
+        }
+        button {
+            background: var(--sky-blue);
+            color: var(--bg);
+            border: none;
+            padding: 1rem 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Commission Request</h1>
+        <form id="commission-form">
+            <div class="form-group">
+                <label>Project Type</label>
+                <input type="text" id="project_type" required placeholder="e.g., SaaS, Mobile App">
+            </div>
+            <div class="form-group">
+                <label>HCI Pain Points</label>
+                <textarea id="hci_pain" rows="4" required placeholder="Describe interaction friction..."></textarea>
+            </div>
+            <button type="submit">Submit Request</button>
+        </form>
+    </div>
+    <script>
+        document.getElementById('commission-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                project_type: document.getElementById('project_type').value,
+                hci_pain: document.getElementById('hci_pain').value,
+                received_at: new Date().toISOString()
+            };
+            
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('Request submitted successfully.');
+                    window.location.href = `/game/${result.id}`;
+                } else {
+                    throw new Error('Submission failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Submission failed. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>
