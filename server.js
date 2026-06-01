@@ -11,6 +11,12 @@ const DATA_FILE = path.join(__dirname, 'data', 'submissions.json');
 // Middleware
 app.use(cors());
 app.use(bodyParser.json());
+
+// Serve specific versions
+app.use('/v2', express.static(path.join(__dirname, 'v2')));
+app.use('/v3', express.static(path.join(__dirname, 'v3')));
+
+// Default to v3 for the root if needed, or keep existing index.html
 app.use(express.static(__dirname));
 
 // Ensure data directory exists
@@ -58,5 +64,7 @@ app.post('/api/submit', (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(\Server is running at http://localhost:\\);
+    console.log(`Server is running at http://localhost:${PORT}`);
+    console.log(`- Version 2.0: http://localhost:${PORT}/v2`);
+    console.log(`- Version 3.0: http://localhost:${PORT}/v3`);
 });
